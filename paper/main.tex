@@ -1,0 +1,468 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{8.8in}
+\setlength{\topmargin}{-.55in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ph}{\varphi}
+\newcommand{\SC}{\textnormal{SmartCow}}
+\hypersetup{pdftitle={A finite certificate for randomized star search},pdfauthor={Yuanhongde Wang}}
+\title{A finite certificate for randomized star search}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give another proof of the known answer to Kao, Reif and Tate's
+SODA 1993 Conjecture 4.1 on the optimality of \SC.
+For a finite search with the same nonnegative nonincreasing residual
+weight on each ray, we allow a register to forget a previous reach.
+At a descent in sweep lengths we can exchange the lengths, delete the
+shorter sweep, or promote it to the longer length. One of these repairs
+always suffices. This gives a cyclic minimum even for step weights.
+A finite geometric grid then certifies the sharp competitive ratio
+against arbitrary randomization, with an additive constant allowed.
+Separately, we prove attainment and cyclicity for truncated power tails;
+in this case every reduced optimum is cyclic. The algebra of the repairs
+and the numerical certificate are checked in Lean.
+\end{abstract}
+
+\section{The question and the model}
+A searcher starts at the common endpoint of $w\ge2$ otherwise disjoint
+half-lines. A goal is fixed on a ray $j$ at distance $d>0$ before the
+random choices. It is detected upon reaching it, with no earlier feedback.
+Write $T_j(d)$ for distance travelled to detection, infinite on failure.
+The offline cost is $d$. We allow arbitrary random tapes and measurable
+costs, and ask for the least $C$ for which some strategy and some finite
+$A\ge0$ satisfy
+\begin{equation}\label{comp}
+ \E T_j(d)\le C d+A\qquad\text{for every }j,d.
+\end{equation}
+There is one searcher, no turn penalty, and no computational restriction
+in the lower bound. In particular we do not require the searcher to
+choose the rays cyclically or to use increasing turning distances.
+
+\begin{theorem}[Known result, alternative proof]\label{thm}
+For every integer $w\ge2$ the answer is
+\[
+ C_w=1+\frac{2K_w}{w},\qquad
+ K_w=\min_{r>1}\frac{P_w(r)}{\log r},\qquad
+ P_w(r)=\sum_{k=0}^{w-1}r^k .
+\]
+The minimum is attained by \SC\ with a minimizing ratio.
+\end{theorem}
+This is the full assertion in \cite[p.~446, Conjecture 4.1]{KRT};
+see the definition and Theorem 3.1 on p.~442 and the open
+problem on p.~447. The two-ray case was proved there. The
+journal version \cite[p.~65]{J} reports the subsequent general solution
+of Kao, Ma, Sipser and Yin (SODA 1994; journal version \cite{KMSY}). We claim neither priority for the
+answer nor a better competitive ratio. The bounded-distribution result
+in Section~\ref{trunc} is separate.
+
+\section{Sorting without an infinite optimum}
+Fix $D>1$ and a nonnegative nonincreasing function
+$\ph:[1,D]\to[0,\infty)$. It need not be continuous or vanish at $D$.
+A word is a finite list of pairs (ray, length), the latter in $[1,D]$.
+There are $w$ registers initially equal to $1$. Each step writes its
+length into its ray's register, \emph{even if this decreases it}.
+Require all registers to end at $D$. With $f_{ij}$ the value on ray $j$
+just after step $i$ and $x_i$ its length, define
+\begin{equation}\label{cost}
+ J_\ph=\sum_i x_i\sum_{j=1}^w\ph(f_{ij}).
+\end{equation}
+Replacing registers by actual running maxima can only reduce the
+charge. In particular a word is a relaxation for comparisons, not
+a physical instruction to forget a detected target.
+
+\begin{lemma}[Three repairs]\label{repair}
+Suppose two consecutive lengths are $x>y$. Either exchanging their
+lengths and relabelling the suffix strictly improves the charge, or
+deleting the second step or changing its length to $x$ does not
+increase it. If $\ph$ is strictly decreasing, one of the three
+operations strictly improves the charge.
+\end{lemma}
+\begin{proof}
+There must be another write on the second ray since $y<D$. If both
+steps use the same ray, delete the second: the retained $x$ helps
+until that next write and the saved step is strictly positive for
+strictly decreasing $\ph$.
+
+Otherwise let $b$ be the previous register on the second ray and set
+$B=\ph(b)$, $X=\ph(x)$, $Y=\ph(y)$. Let $R$ sum the other $w-2$
+weights and put $T=X+R$. Write $S$ for the total length strictly
+between the second step and its next same-ray write. Up to terms
+unaffected by the comparisons, the cost is
+\[
+ x(X+B+R)+y(T+Y)+SY.
+\]
+Exchange the lengths but keep the two ray positions. Then transpose
+these ray labels in the entire suffix. The state after the pair is
+permuted, so the suffix costs precisely what it did before, including
+the term $SY$. The saving is
+\begin{equation}\label{swap}
+ (x-y)(B-Y)-y(Y-X).
+\end{equation}
+This works even if the first register exceeded $y$ before the pair.
+
+If the saving is not positive and deletion does not improve, then
+\begin{equation}\label{both}
+ (x-y)(B-Y)\le y(Y-X),\qquad y(T+Y)\le S(B-Y).
+\end{equation}
+If $T+Y=0$, promotion is free since $X=Y=0$. Otherwise $B>Y$;
+multiplying the first inequality by $T+Y$ and using the second gives
+$(x-y)(T+Y)\le S(Y-X)$. The change on promotion is
+\[
+ x(T+X)-y(T+Y)+S(X-Y)
+ =(x-y)(T+Y)-(S+x)(Y-X)\le -x(Y-X).
+\]
+This is strictly negative if $X<Y$. No order constraint on the next
+write was used: it overwrites the promoted value regardless of size.
+\end{proof}
+
+\begin{proposition}[Finite normal form]\label{finite}
+For any word there is one of no greater charge, using only its lengths
+and no more steps, with nondecreasing lengths and ray order a repeated
+permutation stopped at some step.
+\end{proposition}
+\begin{proof}
+Among all words over the given finite length alphabet with at most
+the original number of steps and terminal registers $D$, minimize
+the charge and then maximize $\sum_i(x_i-D)$. The family is finite
+and nonempty. A descent contradicts Lemma~\ref{repair}: a strict
+improvement is impossible, and deletion or promotion strictly
+increases the secondary score since $y<x\le D$.
+
+In the resulting sorted list pad $x_i=1$ for $i\le0$. Just after step
+$i$ the $w$ registers are a selection from the lengths seen so far
+and the initial ones, counting occurrences. The $w$ largest available
+are $x_i,\ldots,x_{i-w+1}$. They minimize the residual sum and cyclic
+assignment attains them simultaneously at every step. At least $w$
+copies of $D$ occur, hence the last $w$ lengths equal $D$ and this
+assignment is terminal. Repeated, redundant excursions are harmless
+for this assertion.
+\end{proof}
+
+\section{A finite inequality on the star}
+Use the artificial weight $\ph(t)=1/t$, including $\ph(D)=1/D$.
+Let $J$ denote this charge. We first establish a bound for
+\emph{every} terminal word:
+\begin{equation}\label{lag}
+ J\ge K_w\log D .
+\end{equation}
+Indeed, apply Proposition~\ref{finite} and call the new length count
+$n\ge w$. Its charge is
+\[
+ \sum_{i=1}^n\sum_{k=0}^{w-1}\frac{x_i}{x_{i-k}} .
+\]
+For fixed $k$ the product over $i$ telescopes to $D^k$: the last $k$
+numerators are $D$, the initial padded denominators are $1$.
+Writing $r=D^{1/n}$, arithmetic--geometric mean bounds the sum for
+each lag by $nr^k$ from below. Thus $J\ge nP_w(r)\ge K_w\log D$.
+Keeping the terminal weight positive lets us use this product calculation
+without estimating how many small advances occur.
+
+\subsection*{From arbitrary random paths to words}
+Fix $q>1$ and an integer $N\ge1$. Set $d_i=q^i$ for $0\le i\le N$,
+$D=d_N$, and $a_i=1/d_{i-1}-1/d_i$ for $1\le i\le N$.
+For a strategy satisfying \eqref{comp}, fix its tape and follow it
+with no detection until it has reached $D$ on every ray. This happens
+at finite travel cost almost surely: each of the finitely many endpoint
+tests succeeds almost surely, and before each first hit its run agrees
+with the no-detection run.
+
+Split at visits to the origin. Keep only excursions discovering at least
+one new test point $d_i$, $1\le i\le N$, on their ray. Record the
+largest grid distance reached, capped at $D$, and stop the final
+excursion at its endpoint test. This gives a terminal word with at
+most $wN$ entries, even if there are infinitely many tiny oscillations.
+Each completed excursion costs at least twice its recorded length.
+For a grid goal, every retained step leaving that test unhit has
+returned before the goal is reached, and the hitting excursion costs
+at least the distance to the goal. Thus, pathwise,
+\begin{align}
+ 2\sum_t x_t\sum_j(1/f_{tj}-1/D)
+ &\le \sum_{j=1}^w\sum_{i=1}^N a_i(T_j(d_i)-d_i),\label{grid}\\
+ 2\sum_t x_t &\le \max_j T_j(D)+D.\label{end}
+\end{align}
+For \eqref{grid}, sum the $a_i$ over exactly the tests still unhit
+on each ray after each step. In \eqref{end} only the last return is
+missing. No tape is chosen separately for different test points.
+
+Add $w/D$ times \eqref{end} to \eqref{grid} and use \eqref{lag}.
+The resulting left side is at least $2K_w N\log q$. On the right,
+take expectations, use $\max_j T_j(D)\le\sum_j T_j(D)$,
+$\sum_i a_i d_i=N(q-1)$ and $\sum_i a_i<1$. The endpoint contribution is at most
+$(w/D)(w(CD+A)+D)$. We obtain
+\begin{equation}\label{bound}
+ 2K_w N\log q\le (C-1)wN(q-1)+wA+w\{w(C+A)+1\}.
+\end{equation}
+In fact, minimize $J$ over the finite family of terminal grid words
+with at most $wN$ steps. Proposition~\ref{finite} gives a sorted cyclic
+minimizer. Twice its charge is bounded by the combined test cost on
+almost every tape, hence by the right side of \eqref{bound} after
+averaging. This produces a deterministic witness without needing
+measurability of a tape-to-word selection. Divide by $N$, let $N$ tend to
+infinity first, and then let $q\downarrow1$. This gives
+$C\ge1+2K_w/w$ even when the original additive allowance is large.
+
+\section{Attainment and cost of the algorithm}
+The function $P_w(r)/\log r$ tends to infinity at both ends of
+$(1,\infty)$, so a minimizer exists. In the variable $t=\log r$ put
+$F(t)=\sum_{k=0}^{w-1}e^{kt}$. The derivative numerator
+$tF'(t)-F(t)$ grows strictly for $t>0$, since its derivative is
+$tF''(t)>0$. Thus the minimum is unique and characterized by
+\[
+ (\log r)\sum_{k=0}^{w-1} k r^k=P_w(r).
+\]
+Equivalently, the tangent to $F$ there passes through the origin
+and is a global lower support. For an explicit bracket, $tF'(t)-F(t)$
+is $-w$ at zero and at least $-1+e^2$ at $t=2$: all terms with
+$k\ge2$ there are positive.
+
+For any $r>1$, \SC\ chooses a uniform permutation of the rays and an
+independent $U$ uniform on $[0,1)$. Starting with index $0$, traverse
+the rays cyclically in that permutation, going to $r^{i+U}$ at step
+$i$ and returning unless the goal is met. For $d\ge1$, let $m$ be
+the hitting index and $Z=\log(r^{m+U}/d)$. The position of the goal
+ray plus $U$ is uniform on $[0,w)$. Subtract $\log_r d$ and reduce
+modulo $w$: this gives $Z/\log r$, since every negative index in the
+doubly infinite progression has reach less than $1$. Hence $Z$ is uniform on
+$[0,w\log r)$. Summing the earlier lengths gives
+\[
+ \frac{T_j(d)}{d}=1+\frac{2(r^{m+U}-r^U)}{(r-1)d}
+ \le 1+\frac{2 e^Z}{r-1}.
+\]
+Averaging gives $1+2P_w(r)/(w\log r)$ as an upper bound.
+For $0<d<1$ the cost is at most $1+2\sum_{i=0}^{w-1}r^{i+1}$,
+absorbed in $A$. This proves Theorem~\ref{thm}.
+
+In an ideal real-arithmetic model with the ratio fixed, one continuous
+phase and one uniform permutation suffice. With a uniform integer
+draw as a primitive, shuffling costs $O(w)$ operations and storage;
+given the initial radius, each subsequent radius needs one
+multiplication. There are $O(w+\log_r\max(1,d))$ sweeps. The objective
+charges travel, not bit operations. No exact finite-bit sampler of a
+continuous phase or exact finite-bit root computation is asserted.
+
+\section{A separate consequence for truncated weights}\label{trunc}
+Ma and Yin \cite[\S7, Discussion, p.~9]{MY} ask about cyclicity when the goal
+distribution is cut off at a finite distance, in connection with
+Schuierer's lower bound \cite{Sch}. We specify the law and the
+meaning of optimality to avoid conflating that question with the
+worst-case assertion. Fix $D>1$, $\alpha>0$ and a uniform ray,
+independent of the distance. Let the distance on $[1,D]$ have
+density proportional to $h^{-\alpha}$. This includes the log-uniform
+case $\alpha=1$ and the bounded versions of the power densities with
+$\alpha=1+\epsilon$. The objective here is the \emph{average of the
+ratio} $T_j(h)/h$. Thus, up to a common positive factor, the residual
+weight is
+\[
+ \ph(t)=t^{-\alpha}-D^{-\alpha},
+ \qquad \int_t^D h^{-\alpha}\frac{dh}{h}=\ph(t)/\alpha .
+\]
+Here expectations use the product of the prior and the random tape,
+with jointly measurable costs. For a fixed tape of finite prior cost,
+straighten the excursions, cap them at $D$, remove nonadvances
+(starting each frontier at $1$) and stop at full coverage.
+This cannot increase the cost except possibly on a null set of goals:
+the point $1$ carries no mass, and a final nonreturning excursion
+must cover the remaining mass on its own ray. A sweep to $D$
+suffices in its place. Even with infinitely many turns, only finitely
+many retained excursions can precede any finite travel distance,
+since each completed one costs at least $2$.
+For these reduced sweeps, writing $c$ for the density normalizer,
+the average ratio is $1+2cJ_\ph/(w\alpha)$. Charge each unsuccessful
+round trip to the goals still unvisited after it; nonnegative summation
+also gives the formula for countably many sweeps with almost sure
+detection. Nothing is claimed about actions after detection or full
+coverage.
+
+\begin{theorem}\label{power}
+For this bounded prior the minimum is attained by a finite schedule.
+Every reduced optimal deterministic sweep schedule is cyclic. In
+particular a cyclic optimum exists among arbitrary randomized searches.
+\end{theorem}
+\begin{proof}
+First impose a budget of at most $m\ge w$ sweeps, allowing registers
+as in Section 2. A minimum exists: for each ray word the terminal
+constraint fixes each last write to $D$ and the other lengths range
+over compact intervals, with continuous cost. There are only finitely
+many ray words. A minimizing word of least length is reduced. Indeed,
+when a step fails to advance the running maximum, omit it,
+keeping the original lengths of the advancing steps. At retained
+steps the new registers dominate the old ones, and the omitted
+charges were nonnegative. Final coverage is unchanged. Conversely register
+comparisons are legitimate for actual optima, since each relaxed
+competitor can be converted back at no extra charge.
+
+Consider an internal write $1<y<D$ with old value $b<y$. Define
+$B=\ph(b)$, $Y=\ph(y)$, let $T$ be the sum of weights of all other
+rays at this step, and $S$ the total subsequent length strictly
+before the next write on this ray. That next write exists. Varying
+$y$ alone changes the affected cost to
+$z(T+\ph(z))+S\ph(z)$; deleting it instead costs $SB$ in these terms.
+At optimality, with $g=-\ph'(y)>0$, we have
+\begin{equation}\label{gap}
+ T+Y=(y+S)g,\qquad y(T+Y)\le S(B-Y).
+\end{equation}
+In particular $S>0$ and $B-Y>yg$, so
+\[
+ y>(1+\alpha)^{1/\alpha} b.
+\]
+For every budget, the number of writes in a shortest minimum is at
+most $w(1+\lceil\log D/\log((1+\alpha)^{1/\alpha})\rceil)$.
+Hence the finite optima stabilize. The derivative was used only
+at interior lengths, not at the cutoff.
+
+A reduced infinite schedule of finite average cost must have each
+ray's supremum equal to $D$; otherwise a positive mass is missed.
+After any prefix append one sweep to $D$ on each unfinished ray. The extra
+charge is at most $wD$ times the residual sum at the prefix, which
+tends to zero. Thus such a schedule cannot beat the finite minimum.
+If it tied, every internal write would have a later same-ray write
+and satisfy \eqref{gap}: change or delete that write only up to the
+next write, after which registers and the entire tail cost agree.
+Thus the same uniform length bound would hold, a contradiction. A random tape averages deterministic costs, so
+randomization cannot improve this minimum.
+
+Finally take any reduced optimum. Lemma~\ref{repair} excludes descents.
+Suppose there are consecutive equal internal lengths $y,y$. Their
+rays are distinct. Increase just the first to $x=y+\delta$ for small
+$\delta>0$. By stationarity at the first write this costs $o(\delta)$.
+Now exchange as in \eqref{swap}. For the second write's old value $b$,
+the saving is
+\[
+ \delta(B-Y)-y(\ph(y)-\ph(y+\delta))
+   =\delta(B-Y-yg)+o(\delta),
+\]
+strictly positive to first order by \eqref{gap} at the second write.
+This contradicts optimality. Thus lengths are strictly increasing
+before the final block of $D$'s. Equality in the largest-register
+comparison of Proposition~\ref{finite} is required at every step:
+the weights are strictly decreasing and every length is positive.
+Hence each new sweep replaces a smallest register. Ties at $1$
+allow a choice of the initial permutation; thereafter the smallest
+unfinished register is unique and belongs to the least recently
+visited ray. This is precisely cyclic order.
+\end{proof}
+
+\section{Comparison and verification}
+\paragraph{Dependence on earlier proofs.}
+The upper-bound strategy is that of \cite{KRT}. Their two-ray lower
+bound separates the first step of an infinite optimization from its
+rescaled tail. The general proof in \cite[Fact 4 and Theorems 3.3--3.4]{KMSY}
+invokes a reduction to cyclic strategies and studies an infinite
+weighted series as the density parameter varies. Ma and Yin
+\cite[Propositions 1--3, \S6 and Appendix A]{MY} supply the cyclicity
+argument for that distribution: obtain an infinite optimum, prioritize
+a least frontier, use stationarity and deletion to force a multiplicative
+advance, then exchange a descent.
+
+The residual accounting and the exchange difference \eqref{swap}
+are shared with \cite[Lemma 2, (18)]{MY}, up to normalization.
+Their exchange assumes that both new lengths exceed both old frontiers.
+We do not claim the exchange identity as a distinction.
+Our replacement for their advance and existence arguments in the
+main theorem is the finite choice among three repairs. Even a step
+that is not stationary can be raised to its predecessor's length;
+the intervening workload needed to justify keeping it pays for
+that raise. Allowing temporary overwrites makes this valid
+independently of the next length. The proof applies to arbitrary
+common nonnegative nonincreasing weights on a finite alphabet,
+including jumps and flat intervals where a derivative test is
+unavailable. Cyclicity follows \emph{after} sorting, without first
+forcing a least frontier. No change of power exponent gives that
+finite lemma. Section~\ref{trunc}, unlike the main theorem, uses
+the related stationarity comparison; its additional steps are
+uniform finite budgets, completion near the cutoff and exclusion
+of equal interior lengths.
+
+Schuierer \cite{Sch} also treats bounded distances. We rely on
+\cite[\S7, Discussion, p.~9]{MY} for the account of the cyclic
+assumption in the published comparison. The earlier report abstract
+itself describes a cyclic optimum; we have not independently verified
+the chapter's proof. We claim no priority for finite truncation or
+the cyclic sum estimate. Our grid uses an artificial residual at the
+endpoint paid for by actual endpoint tests. The informed search
+of \cite{KL} considers prior information and a dynamic program on
+the line; here the same residual function on all rays is essential.
+We make no assertion for unequal ray priors, several searchers,
+or a bound on the number of random bits.
+
+\paragraph{Why promotion matters.}
+Take two rays $a,b$, $D=12$, and $\ph(t)=1/t$. In the word
+\[
+ (b,3/2),\ (a,3),\ (b,2),\ (a,12),\ (b,12)
+\]
+consider the descent $3,2$. Exchanging with suffix transposition
+\emph{increases} the charge by $1/6$; deleting the $2$ increases it
+by $1/3$. Promoting it to $3$ saves $5/3$. Thus sorting this word
+by the bare adjacent exchange would not prove the bound.
+
+\paragraph{What was checked.}
+In \texttt{Key.lean}, \texttt{Star.inversion} proves the cost
+trichotomy, \texttt{shortcut} a strict promotion/deletion comparison
+and \texttt{reciprocal\_test} a sufficient condition for the latter.
+\texttt{sortFamily} proves that a finite nonempty family of length
+words with costs has a sorted minimizer under the explicit
+\texttt{Repairs} closure conditions. The register interpretation of
+that closure and the largest-register argument are on paper.
+\texttt{tieGap} proves the strict inequality from \eqref{gap}.
+\texttt{lagSum}, \texttt{column} and \texttt{finiteBound} prove
+the numerical lag bound in log coordinates, using the tangent of
+the exponential for arithmetic--geometric mean.
+\texttt{supports} verifies the scalar support at a stationary root.
+\texttt{certificateAtRoot} combines the phase integral and the
+competitive lower bound given a root and finite grid witnesses
+as described after \eqref{bound}. It does not encode paths, derive
+the grid witnesses from expectations, or formalize the phase law.
+\texttt{existsRoot} proves existence using the bracket $[0,2]$ in log
+coordinates. For each $w\ge2$, \texttt{uniformCertificate} gives one
+minimizing $r>1$ whose rate bounds every $C$ admitting the stated
+witnesses from below. Root uniqueness, probabilistic reductions,
+complexity and the full truncated-prior theorem remain on paper.
+The exact rational checks in \texttt{check.py} recompute the repairs
+and endpoint accounting on examples; they are not proofs of the
+general statements. See \texttt{VERIFICATION.txt} for axiom reports.
+
+\clearpage
+\begin{thebibliography}{9}\raggedright
+\bibitem{KRT}
+M.-Y. Kao, J. H. Reif and S. R. Tate.
+\href{https://srtate.github.io/publications/1993-CowPath-SODA.pdf}{Searching in an unknown environment: An optimal randomized algorithm for the cow-path problem}.
+Proc. 4th ACM--SIAM Symposium on Discrete Algorithms (1993), 441--447.
+\bibitem{J}
+M.-Y. Kao, J. H. Reif and S. R. Tate.
+\href{https://srtate.github.io/publications/1996-CowPath.pdf}{Searching in an unknown environment: An optimal randomized algorithm for the cow-path problem}.
+Information and Computation \textbf{131} (1996), 63--79.
+\bibitem{KMSY}
+M.-Y. Kao, Y. Ma, M. Sipser and Y. Yin.
+\href{https://arxiv.org/pdf/cs/0101028}{Optimal constructions of hybrid algorithms}.
+Journal of Algorithms \textbf{29} (1998), 142--164.
+Preliminary version: SODA 1994, 372--381.
+Numbering follows arXiv:cs/0101028.
+\bibitem{MY}
+Y. Ma and Y. L. Yin.
+\href{https://arxiv.org/pdf/2610.10253}{On the cyclic assumption of the cow-path search algorithm}.
+Preprint, arXiv:2610.10253v1 (2026).
+\href{https://arxiv.org/pdf/2610.10253\#page=9}{Page 9}:
+\S6, Main result (unbounded prior); \S7, Discussion
+(truncation question and Schuierer's assumption).
+\bibitem{Sch}
+S. Schuierer.
+A lower bound for randomized searching on $m$ rays.
+In \emph{Computer Science in Perspective}, LNCS 2598 (2003), 264--277.
+See also the \href{https://tr.informatik.uni-freiburg.de/1998/Report111/index.html}{Freiburg TR 111 abstract}.
+\bibitem{KL}
+M.-Y. Kao and M. L. Littman.
+\href{https://cdn.aaai.org/Workshops/1997/WS-97-10/WS97-10-009.pdf}{Algorithms for informed cows}.
+AAAI Technical Report WS-97-10 (1997).
+\end{thebibliography}
+\end{document}

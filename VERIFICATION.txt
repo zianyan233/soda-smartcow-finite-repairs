@@ -1,0 +1,23 @@
+$ sh verify.sh
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Star.existsRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.uniformCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.inversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.shortcut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.reciprocal_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.ofAdjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.sortFamily' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.tieGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.lagSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.finiteBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.phaseIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.discardConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.extraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.gridCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.supports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Star.certificateAtRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+exchange, delete, promote: 1/6 1/3 -5/3
+overwrite, zero residual and repeated ray: OK
+three-ray grid: 2J = 731/12 ; endpoint supplement = 262/9 ; lag products: OK
+exit=0

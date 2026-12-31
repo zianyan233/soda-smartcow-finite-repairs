@@ -1,5 +1,7 @@
 # A finite certificate for randomized star search
 
+[Zenodo archive](https://doi.org/10.5281/zenodo.25835564)
+
 **Independent preprint · 2026-12-30** · [Yuanhongde Wang](https://orcid.org/0009-0002-0915-1481) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex)
 
 An alternative proof of the known answer to [Kao–Reif–Tate, SODA 1993, Conjecture 4.1, p. 446](https://srtate.github.io/publications/1993-CowPath-SODA.pdf#page=6), proved in general by [Kao–Ma–Sipser–Yin, Theorem 3.3](https://arxiv.org/pdf/cs/0101028#page=9). For each integer w≥2, one searcher starts at the common origin and receives no feedback before detection. With arbitrary randomization, the least C allowing a single finite A with E T_j(d)≤Cd+A for all fixed rays j and distances d>0 is 1+(2/w) min_{r>1}(1+…+r^{w−1})/log r, attained by SmartCow. Temporary register overwrites allow exchange, deletion or promotion on a finite grid instead of an infinite optimizer and an advance test. Separately, for a uniform ray and independent distance of density proportional to h^(−α) on [1,D], α>0 and D>1, the minimum of E[T/h] is attained by a finite schedule and every reduced deterministic minimizer is cyclic. Compare [Ma–Yin, §7 Discussion, p. 9](https://arxiv.org/pdf/2610.10253#page=9). No priority claim.
